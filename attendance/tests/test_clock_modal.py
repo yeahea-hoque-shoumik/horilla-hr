@@ -180,8 +180,8 @@ class PunchTimeTests(ClockModalBase):
 
     def test_late_mark_follows_chosen_time(self):
         with mock.patch(
-            "attendance.views.clock_in_out.enable_late_come_early_out_tracking",
-            return_value={"tracking": True},
+            "attendance.views.clock_in_out.late_come_early_out_tracking_for",
+            return_value=True,
         ):
             self.post("clock-in", at(8, "30"))
         self.assertFalse(

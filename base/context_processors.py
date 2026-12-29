@@ -400,19 +400,29 @@ def biometric_app_exists(request):
     return {"biometric_app_exists": biometric_app_exists}
 
 
-def enable_late_come_early_out_tracking(request):
-    if request is None:
-        tracking = TrackLateComeEarlyOut.objects.first()
-        enable = tracking.is_enable if tracking else True
-        return {"tracking": enable, "late_come_early_out_tracking": enable}
-    selected_company = request.session.get("selected_company")
-    if selected_company == "all":
-        company = None
-    else:
-        company = Company.objects.filter(id=selected_company).first()
+def late_come_early_out_tracking_for(company):
+    """
+    Whether late arrival / early departure tracking is on for a company.
 
-    tracking = TrackLateComeEarlyOut.objects.filter(company_id=company).first()
-    enable = tracking.is_enable if tracking else True
+    The company's own setting wins; a company without one follows the
+    setting saved with no company (the "All companies" view), and tracking
+    is on when neither exists. Reads every company's rows, so the answer
+    does not depend on which company the current user has selected.
+    """
+    rows = TrackLateComeEarlyOut.objects.entire()
+    tracking = rows.filter(company_id=company).first() if company else None
+    if tracking is None:
+        tracking = rows.filter(company_id__isnull=True).first()
+    return tracking.is_enable if tracking else True
+
+
+def enable_late_come_early_out_tracking(request):
+    company = None
+    if request is not None:
+        selected_company = request.session.get("selected_company")
+        if selected_company and selected_company != "all":
+            company = Company.objects.filter(id=selected_company).first()
+    enable = late_come_early_out_tracking_for(company)
     return {"tracking": enable, "late_come_early_out_tracking": enable}
 
 

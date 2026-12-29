@@ -60,13 +60,32 @@ from attendance.models import (
 )
 from attendance.views.views import attendance_validate
 from base.context_processors import (
-    enable_late_come_early_out_tracking,
+    late_come_early_out_tracking_for,
     timerunner_enabled,
 )
 from base.middleware import resolve_user_timezone
 from base.models import Company, EmployeeShiftDay
 from horilla.decorators import hx_request_required, login_required
-from horilla.horilla_middlewares import _thread_locals
+
+
+def default_grace_time(employee):
+    """
+    The active default grace time for the employee's company.
+
+    One assigned to the company wins, then one assigned to no company. An
+    employee with no company keeps the old behaviour of taking any default.
+    Reads every company's grace times, so the result does not depend on the
+    company selected by whoever triggered the punch (HR approving a request,
+    or nobody for a device push).
+    """
+    defaults = GraceTime.objects.entire().filter(is_default=True, is_active=True)
+    company = employee.get_company() if employee else None
+    if not company:
+        return defaults.order_by("pk").first()
+    return (
+        defaults.filter(company_id=company).order_by("pk").first()
+        or defaults.filter(company_id__isnull=True).order_by("pk").first()
+    )
 
 
 def late_come_create(attendance):
@@ -103,9 +122,9 @@ def late_come(attendance, start_time, end_time, shift):
     """
     if not shift:
         return
-    if not enable_late_come_early_out_tracking(None).get("tracking"):
+    employee = attendance.employee_id
+    if not late_come_early_out_tracking_for(employee.get_company()):
         return
-    request = getattr(_thread_locals, "request", None)
     now_sec = strtime_seconds(attendance.attendance_clock_in.strftime("%H:%M"))
     mid_day_sec = strtime_seconds("12:00")
 
@@ -119,16 +138,10 @@ def late_come(attendance, start_time, end_time, shift):
             # Setting allowance for the check in time
             now_sec -= shift.grace_time_id.allowed_time_in_secs
     # checking default grace time
-    elif GraceTime.objects.filter(is_default=True, is_active=True).exists():
-        grace_time = GraceTime.objects.filter(
-            is_default=True,
-            is_active=True,
-        ).first()
+    elif grace_time := default_grace_time(employee):
         # Setting allowance for the check in time if grace allocate for clock in event
         if grace_time.allowed_clock_in:
             now_sec -= grace_time.allowed_time_in_secs
-    else:
-        pass
     if start_time > end_time and start_time != end_time:
         # night shift
         if now_sec < mid_day_sec:
@@ -537,7 +550,8 @@ def early_out(attendance, start_time, end_time, shift):
     """
     if not shift:
         return
-    if not enable_late_come_early_out_tracking(None).get("tracking"):
+    employee = attendance.employee_id
+    if not late_come_early_out_tracking_for(employee.get_company()):
         return
 
     clock_out_time = attendance.attendance_clock_out
@@ -553,16 +567,10 @@ def early_out(attendance, start_time, end_time, shift):
             and shift.grace_time_id.allowed_clock_out == True
         ):
             now_sec += shift.grace_time_id.allowed_time_in_secs
-    elif GraceTime.objects.filter(is_default=True, is_active=True).exists():
-        grace_time = GraceTime.objects.filter(
-            is_default=True,
-            is_active=True,
-        ).first()
+    elif grace_time := default_grace_time(employee):
         # Setting allowance for the check out time if grace allocate for clock out event
         if grace_time.allowed_clock_out:
             now_sec += grace_time.allowed_time_in_secs
-    else:
-        pass
     if start_time > end_time:
         # Early out condition for night shift
         if now_sec < mid_day_sec:
