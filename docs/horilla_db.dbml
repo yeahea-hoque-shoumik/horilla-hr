@@ -446,6 +446,7 @@ Table attendance_attendancegeneralsetting {
   is_active boolean [not null]
   time_runner boolean [not null]
   enable_check_in boolean [not null]
+  allow_multiple_check_in boolean [not null]
   company_id_id bigint
   created_by_id bigint
   modified_by_id bigint

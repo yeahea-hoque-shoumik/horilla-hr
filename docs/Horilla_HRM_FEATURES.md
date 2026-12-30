@@ -144,6 +144,7 @@ Most apps register their own URL prefix in `AppConfig.ready()`, not in `horilla/
   - **Geofencing**: mobile check-in must fall within a radius of the company location (`geopy` geodesic distance).
   - **Face detection**: a face image per employee is stored for the mobile app's face check.
   - **Check-in/out enable toggle** per company.
+  - **Multiple check-ins per day** (`AttendanceGeneralSetting.allow_multiple_check_in`, on by default): when off, the web and the mobile API refuse a second check-in for the same attendance day. Biometric punches are not limited.
 - **Attendance record** per employee per day: shift, work from, check-in/out times, worked hours, minimum hours, overtime, and whether it is validated.
 - **Validation**: a manager validates attendance. Records that don't meet `AttendanceValidationCondition` (e.g. worked hours below the threshold or overtime above the cutoff) are flagged. Revalidation is supported.
 - **Overtime**: `AttendanceOverTime` monthly hour accounts. Overtime requires approval, singly or in bulk.

@@ -12,6 +12,7 @@ How to create an employee in Horilla so they can log in, check in/out, and apply
 2. **Company structure.** Go to **Settings** and add your **Company**, **Department**, **Job Position**, **Work From** and **Employee Shift**. Give the shift its working hours for each day.
 3. **Turn on Check-In.** Go to **Settings → Attendance → Check In / Check Out** and switch it **on** for your company. If it's off, employees won't see a working Check-In button.
    - Optional, also in Attendance settings: **IP Login Restriction** and **Geofencing**. If either is enabled, check-in only works from the allowed network or location.
+   - Optional, under the same **Check In / Check Out** heading: **Allow Multiple Check-Ins Per Day**. It is on by default. Switch it off to allow one check-in per day; an employee who has checked out then can't check in again that day, on the web or in the mobile app. Biometric devices are not limited.
 4. **Leave types.** Go to **Leave → Configuration** and create leave types such as Casual or Sick, with the number of days and the reset period.
 
 ## Part B: Create the employee
@@ -52,5 +53,6 @@ When you save, Horilla automatically creates the user account (`employee/models.
 |---|---|
 | Check-In does nothing or is missing | Check-In is off in Settings → Attendance, or the employee has no shift / work info |
 | "Check-In Restricted: Your current network is not authorized" | IP restriction is on and the employee is outside the allowed IPs |
+| "You have already checked in for this day. Your company allows only one check-in per day." | **Allow Multiple Check-Ins Per Day** is off for the employee's company |
 | No leave types when creating a request | Leave hasn't been assigned (step 10) |
 | Employee forgot their password | Admin repeats step 8. The "Forgot password" link on the login page only works if outgoing email (SMTP) is set up |

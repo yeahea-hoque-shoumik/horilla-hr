@@ -16,8 +16,10 @@ This area records when employees work. It takes check-ins and check-outs from th
 ### Checking in and out
 
 - Employees check in and out from the top of the screen, from the mobile app, through biometric devices, through a spreadsheet import, or by automatic check-out.
-- A day can have several in-and-out pairs ("activities"), breaks, and a running "at work" timer.
-- Per company, HR can turn off **Allow Multiple Check-Ins Per Day** (Settings, Attendance Rules). An employee who has already checked in for that attendance day is then refused another check-in on the web and in the mobile app. It is on by default. Biometric device punches are not limited, because a device cannot show the refusal and the punch would be lost (`attendance/methods/clock_punch.py`).
+- By default, a day can have several in-and-out pairs ("activities"), breaks, and a running "at work" timer.
+- Per company, HR can switch off "Allow Multiple Check-Ins Per Day" (Settings, Attendance Rules). It is on by default. The employee's own company decides, whichever company is selected on screen.
+- Rule: when it is off, an employee who has already checked in for an attendance day is refused another check-in for that day, on the web and in the mobile app. An employee who checks out for lunch therefore cannot check back in; HR has to correct the record. Reason: the company wants one check-in per day (`attendance/methods/clock_punch.py`).
+- Rule: biometric device punches are not limited by this setting. Reason: a device cannot show the employee a refusal, so the punch would be lost.
 - Web and mobile check-ins and check-outs use the employee's own **time zone** (see [How the system works overall](00-how-the-system-works.md)).
 - Rule: a **night shift** (one that starts later in the day than it ends) runs from noon to noon. A check-in before 12:00 on a night shift belongs to the previous day's attendance. Reason (from a code comment): the system treats a night shift as a 24-hour period from noon to the next day's noon (`attendance/views/clock_in_out.py`).
 
@@ -121,7 +123,7 @@ This area records when employees work. It takes check-ins and check-outs from th
 | Check in, check out, take breaks | Every employee with work information, when check-in is switched on for their company |
 | Ask to add or correct attendance | Every employee, for themselves |
 | Validate attendance and approve overtime | People with the attendance change permission, and anyone who is the reporting manager of at least one employee (see the manager access flag in [How the system works overall](00-how-the-system-works.md)); never for their own records unless they are a superuser |
-| Set grace times, validation conditions, late and early tracking, network restrictions | People with the matching attendance or base permissions (Admin, HR Manager, Attendance Manager) |
+| Set grace times, validation conditions, late and early tracking, network restrictions, and whether several check-ins per day are allowed | People with the matching attendance or base permissions (Admin, HR Manager, Attendance Manager) |
 | Set up biometric devices | People with the biometric device permissions |
 | Set up the geofence and face check from the mobile app | People with the geofence or face detection permissions |
 | Open the face check and geofence set-up pages on the web | In practice only superusers: these pages ask for a permission name that does not exist in the system (`geofencing.add_localbackup`), so no role can be given it (`facedetection/views.py`, `geofencing/views.py`) |
@@ -150,3 +152,4 @@ These come from the permission checks on the attendance screens (`attendance/vie
 | Date | What changed | Who changed it |
 |---|---|---|
 | 2026-11-19 | First version. | Claude (AI-DLC developer agent) |
+| 2026-12-30 | Added the "Allow Multiple Check-Ins Per Day" company setting and its rules. | Claude |

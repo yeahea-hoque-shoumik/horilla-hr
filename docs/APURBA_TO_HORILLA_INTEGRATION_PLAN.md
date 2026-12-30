@@ -274,7 +274,7 @@ Each phase ends with its exit criteria met, CI green (Postgres, `makemigrations 
    3. Home location → allowed if `wfh_eligible` or an approved WFH covers today.
    4. Office location → client IP must be allowed (`AttendanceAllowedIP`, `base/models.py:2761`). Store the IP on the attendance (new column on an `hr_policy` side table, or an `additional_data` key).
    5. No shift → blocked.
-   6. One clock-in per day.
+   6. One clock-in per day. (Exists for web and API: switch off `AttendanceGeneralSetting.allow_multiple_check_in` for the company. Biometric punches are not limited.)
 
    Status: PRESENT if not after shift start + late threshold, otherwise LATE (record via the existing `late_come`). After the half-day threshold (shift midpoint + late threshold / 2), LATE + `HALFDAY_LATE_CLOCKIN` 0.5 deduction. Add the FIRST_HALF / SECOND_HALF leave interplay. When `attendance_restriction` is off, the status is always PRESENT.
 3. **Clock-out:** must be after clock-in (an earlier time counts as the next day when the span is 1–18 h); span cap 18 h; future window for restricted employees on office IP; holiday/weekend clock-out updates the extra-work request.

@@ -200,7 +200,7 @@ Clock in/out, activities, overtime, late/early, validation, grace time, daily/su
 | `attendance_attendanceactivity` | 14 | `base_employeeshiftday`, `employee_employee` |
 | `attendance_attendanceconflictresolution` | 9 | `employee_employee` |
 | `attendance_attendancedailyhours` | 10 | `employee_employee` |
-| `attendance_attendancegeneralsetting` | 8 | `base_company` |
+| `attendance_attendancegeneralsetting` | 9 | `base_company` |
 | `attendance_attendancelatecomeearlyout` | 8 | `attendance_attendance`, `employee_employee` |
 | `attendance_attendanceovertime` | 15 | `employee_employee` |
 | `attendance_attendancerequestcomment` | 8 | `attendance_attendance`, `employee_employee` |
