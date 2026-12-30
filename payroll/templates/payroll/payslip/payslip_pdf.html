@@ -46,6 +46,7 @@
             .letterhead-row .logo { width: 36px; height: 36px; object-fit: contain; }
             .letterhead-row .text { text-align: left; }
             .letterhead h1 { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+            .letterhead .brand { font-size: 15px; font-weight: 700; }
             .letterhead .company { font-size: 13px; font-weight: 700; }
             .letterhead .address { font-size: 11px; color: #444; margin-top: 2px; }
             .letterhead .period { font-size: 11.5px; color: #444; margin-top: 6px; }
@@ -83,7 +84,6 @@
     <body id="printDiv">
         <div class="doc" id="download_section">
 
-            {% with resolved_company=employee.employee_work_info.company_id|default:company %}
                 <div class="letterhead">
                     <h1>{% trans "Payslip" %}</h1>
                     <table class="letterhead-row"><tr>
@@ -92,11 +92,12 @@
                                 class="logo"
                                 width="36"
                                 height="36"
-                                src="{% if resolved_company.icon %}{{ protocol }}://{{ host }}{{ resolved_company.icon.url }}{% else %}{{ protocol }}://{{ host }}{% static 'images/ui/auth-logo.png' %}{% endif %}"
-                                alt="{% trans 'Company Logo' %}"
+                                src="{{ protocol }}://{{ host }}{% static 'horilla_theme/assets/img/apurba-logo.png' %}"
+                                alt="Apurba"
                             >
                         </td>
                         <td class="text">
+                            <p class="brand">Apurba HRM Suite</p>
                             {% if employee.employee_work_info.company_id %}
                                 <p class="company">{{ employee.employee_work_info.company_id }}</p>
                                 <p class="address">
@@ -118,7 +119,6 @@
                         </td>
                     </tr></table>
                 </div>
-            {% endwith %}
 
             <table class="info">
                 <tr>

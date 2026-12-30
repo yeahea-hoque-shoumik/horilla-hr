@@ -21,14 +21,10 @@ working is its own card so the payslip stays the statement it is.
     <div class="flex gap-2 md:gap-0 flex-wrap justify-between items-end mb-2 border-b border-dark-50 pb-3">
         <div class="flex items-center gap-5">
             <div class="bg-dark-50 p-2 rounded-md w-14">
-                {% with resolved_company=employee.employee_work_info.company_id|default:company %}
-                    <img
-                        src="{% if resolved_company.icon %}{{ resolved_company.icon.url }}{% else %}{% static 'images/ui/auth-logo.png' %}{% endif %}"
-                        alt="{% trans 'Company' %}"
-                    >
-                {% endwith %}
+                <img src="{% static 'horilla_theme/assets/img/apurba-logo.png' %}" alt="Apurba">
             </div>
             <div class="flex-1">
+                <p class="text-xs text-color-600">Apurba HRM Suite</p>
                 <p class="mb-1 font-semibold">{{employee.get_full_name}}</p>
                 <p class="text-sm flex">
                     <span class="font-semibold">{% trans "Payslip" %} : <span class="dateformat_changer">{{ start_date }}</span> {% trans "to" %} <span class="dateformat_changer">{{ end_date }}</span>

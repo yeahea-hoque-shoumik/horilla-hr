@@ -48,12 +48,8 @@
       <span class="oh-payslip__title oh-payslip__title--h2 dateformat_changer">{{end_date}}</span>
     </div>
     <div class="oh-payslip__header-left">
-      {% with resolved_company=employee.employee_work_info.company_id|default:company %}
-        <img
-          src="{% if resolved_company.icon %}{{ resolved_company.icon.url }}{% else %}{% static 'images/ui/auth-logo.png' %}{% endif %}"
-          style="width: 50px"
-        />
-      {% endwith %}
+      <img src="{% static 'horilla_theme/assets/img/apurba-logo.png' %}" alt="Apurba" style="width: 50px" />
+      <span>Apurba HRM Suite</span>
     </div>
   </div>
   <div class="oh-payslip__body" id="payslipBody">
