@@ -11,6 +11,7 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 
 from base.backends import ConfiguredEmailBackend
+from base.branding import brand_logo_path
 
 logger = logging.getLogger(__name__)
 
@@ -78,8 +79,6 @@ class LeaveMailSendThread(Thread):
             if not recipient:
                 continue
 
-            company = recipient.get_company()
-
             html_message = render_to_string(
                 "base/mail_templates/leave_request_template.html",
                 {
@@ -103,11 +102,8 @@ class LeaveMailSendThread(Thread):
 
             email.attach_alternative(html_message, "text/html")
 
-            # Attach company logo inline, fall back to static Horilla logo if file missing
-            if company and company.icon and os.path.exists(company.icon.path):
-                image_path = company.icon.path
-            else:
-                image_path = finders.find("images/ui/horilla-sticker-round.png")
+            # Attach the product logo inline
+            image_path = brand_logo_path()
 
             if image_path:
                 with open(image_path, "rb") as f:

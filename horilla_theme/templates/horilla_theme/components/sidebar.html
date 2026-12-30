@@ -526,7 +526,7 @@
 </style>
 <div id="sidebar" class="fixed inset-y-0 left-0 bg-white border-r border-r-dark-50 z-50">
     <div class="p-4">
-        <!-- Header: hamburger pin toggle + company logo -->
+        <!-- Header: hamburger pin toggle + product logo and current company -->
         <div class="flex items-center gap-3 mb-6">
             <button
                 id="sidebarPinBtn"
@@ -568,38 +568,27 @@
                 </svg>
             </button>
             <div class="flex items-center gap-2 min-w-0 flex-1">
-                {% if request.session.selected_company_instance %}
-                    <img
-                        src="{{ request.session.selected_company_instance.icon }}"
-                        class="oh-sidebar-label w-7 h-7 rounded-full flex-shrink-0"
-                        title="{{ request.session.selected_company_instance.company }}"
-                        alt="{{ request.session.selected_company_instance.company }}"
-                    >
-                    <div class="oh-sidebar__company-details oh-sidebar-label min-w-0">
-                        <span
-                            class="oh-sidebar__company-title truncate"
-                            style="font-size: 13px"
-                        >{{ request.session.selected_company_instance.company }}.</span>
-                        <a href="#" class="oh-sidebar__company-link truncate" style="font-size: 10px">
-                            {% trans request.session.selected_company_instance.text %}
-                        </a>
-                    </div>
-                {% else %}
-                    <img
-                        src="{% if request.user.employee_get.employee_work_info.company_id.icon %}{{ request.user.employee_get.employee_work_info.company_id.icon.url }}{% else %}/static/horilla_theme/assets/img/horilla-logo.png{% endif %}"
-                        alt="{% trans 'Company logo' %}"
-                        class="oh-sidebar-label w-7 h-7 rounded-full flex-shrink-0"
-                    >
-                    <div class="oh-sidebar__company-details oh-sidebar-label min-w-0">
-                        <span
-                            class="oh-sidebar__company-title truncate"
-                            style="font-size: 13px"
-                        >{{ request.user.employee_get.employee_work_info.company_id }}.</span>
-                        <a href="#" class="oh-sidebar__company-link truncate" style="font-size: 10px">
-                            {% trans "My Company" %}
-                        </a>
-                    </div>
-                {% endif %}
+                <img
+                    src="{% static 'horilla_theme/assets/img/apurba-logo.png' %}"
+                    alt="Apurba"
+                    class="oh-sidebar-label w-7 h-7 object-contain flex-shrink-0"
+                >
+                <div class="oh-sidebar__company-details oh-sidebar-label min-w-0">
+                    <span
+                        class="oh-sidebar__company-title truncate"
+                        style="font-size: 13px"
+                    >Apurba HRM Suite</span>
+                    {# The company whose data is being shown, so it stays clear after switching. #}
+                    {% with work_company=request.user.employee_get.employee_work_info.company_id %}
+                        {% firstof request.session.selected_company_instance.company work_company.company as shown_company %}
+                        <a
+                            href="#"
+                            class="oh-sidebar__company-link truncate"
+                            style="font-size: 10px"
+                            title="{{ shown_company }}"
+                        >{{ shown_company }}</a>
+                    {% endwith %}
+                </div>
             </div>
         </div>
 
@@ -690,7 +679,7 @@
             Collapses to just the number when the sidebar is unpinned.
         {% endcomment %}
         <div class="sidebar-version px-4 pt-3 pb-6 border-t border-t-dark-50 text-[11px] leading-none text-[#999] select-text"
-             title="{% trans 'Horilla HR version' %} {{ horilla_version }}">
+             title="Apurba HRM Suite {% trans 'Version' %} {{ horilla_version }}">
             <span class="sidebar-version__label">{% trans "Version" %}</span>
             <span class="font-medium">{{ horilla_version }}</span>
         </div>

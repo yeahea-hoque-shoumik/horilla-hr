@@ -32,6 +32,7 @@ from openpyxl.drawing.image import Image
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from xhtml2pdf import pisa
 
+from base.branding import BRAND_NAME, brand_logo_path
 from base.methods import eval_validate, has_export_access
 from horilla.decorators import login_required as func_login_required
 from horilla.export_safety import safe_cell
@@ -824,13 +825,11 @@ def export_data(request, *args, **kwargs):
     # COMPANY
     # =====================================================
     company_name = "All Company"
-    logo_path = None
+    logo_path = brand_logo_path()
 
     company = getattr(request, "selected_company_instance", None)
     if company:
         company_name = company.company or company_name
-        if company.icon:
-            logo_path = company.icon.path
 
     # =====================================================
     # MODEL
@@ -978,9 +977,9 @@ def export_data(request, *args, **kwargs):
         border = Border(left=thin, right=thin, top=thin, bottom=thin)
 
         # Logo
-        if logo_path and os.path.exists(logo_path):
+        if logo_path:
             img = Image(logo_path)
-            img.width = 120
+            img.width = 60
             img.height = 60
             ws.add_image(img, "A1")
 
@@ -1040,9 +1039,8 @@ def export_data(request, *args, **kwargs):
                 "company_name": company_name,
                 "date_range": date_range,
                 "report_title": file_name,
-                "logo_path": (
-                    logo_path if logo_path and os.path.exists(logo_path) else None
-                ),
+                "brand_name": BRAND_NAME,
+                "logo_path": logo_path,
                 "landscape": len(headers) > 5,
             },
         )

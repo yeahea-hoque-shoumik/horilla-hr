@@ -23,7 +23,6 @@ from django.contrib.auth.forms import SetPasswordForm, _unicode_ci_compare
 from django.contrib.auth.models import Group, Permission
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.sites.shortcuts import get_current_site
-from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
 from django.core.validators import validate_ipv46_address
@@ -37,6 +36,7 @@ from django.utils.html import strip_tags
 from django.utils.http import urlsafe_base64_encode
 from django.utils.translation import gettext_lazy as _
 
+from base.branding import BRAND_NAME, brand_logo_path
 from base.methods import get_session_company, reload_queryset
 from base.models import (
     timezone_choices,
@@ -3272,7 +3272,7 @@ class PassWordResetForm(forms.Form):
         if html_email_template_name is not None:
             html_email = loader.render_to_string(html_email_template_name, context)
             email_message.attach_alternative(html_email, "text/html")
-            # The company logo the HTML refers to as cid:company_logo
+            # The product logo the HTML refers to as cid:company_logo
             logo_path = context.get("logo_path")
             if logo_path:
                 with open(logo_path, "rb") as logo_file:
@@ -3286,29 +3286,6 @@ class PassWordResetForm(forms.Form):
                 email_message.attach(logo)
 
         email_message.send()
-
-    @staticmethod
-    def get_branding(employee):
-        """
-        The name and logo the mail is sent under: the employee's company when
-        WHITE_LABELLING is on (else the headquarters company), Horilla when it
-        is off or no company has one.
-        """
-        name = "Horilla"
-        logo_path = finders.find("images/ui/horilla-sticker-round.png")
-        if getattr(settings, "WHITE_LABELLING", False):
-            company = None
-            try:
-                company = employee.get_company()
-            except Exception:
-                company = None
-            company = company or Company.objects.filter(hq=True).last()
-            if company:
-                name = company.company
-                icon = company.icon
-                if icon and os.path.exists(icon.path):
-                    logo_path = icon.path
-        return name, logo_path
 
     def get_users(self, email):
         """
@@ -3388,7 +3365,6 @@ class PassWordResetForm(forms.Form):
             token = token_generator.make_token(user)
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             protocol = "https" if use_https else "http"
-            company_name, logo_path = self.get_branding(employee)
             context = {
                 "email": email,
                 "domain": domain,
@@ -3403,8 +3379,8 @@ class PassWordResetForm(forms.Form):
                     "password_reset_confirm", kwargs={"uidb64": uid, "token": token}
                 ),
                 "valid_hours": settings.PASSWORD_RESET_TIMEOUT // 3600,
-                "white_label_company_name": company_name,
-                "logo_path": logo_path,
+                "white_label_company_name": BRAND_NAME,
+                "logo_path": brand_logo_path(),
                 **(extra_email_context or {}),
             }
             self.send_mail(

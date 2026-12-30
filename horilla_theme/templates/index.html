@@ -7,7 +7,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title class="time-runner stop-runner">{{ white_label_company_name }}</title>
+        <title class="time-runner stop-runner">Apurba HRM Suite</title>
         <link rel="stylesheet" href="{% static 'build/css/sweetalert2.min.css' %}">
         <link rel="stylesheet" href="{% static 'build/css/summernote-lite.min.css' %}">
         <link rel="stylesheet" href="{% static 'build/css/orgChart.css' %}">
@@ -17,19 +17,19 @@
         <link
             rel="apple-touch-icon"
             sizes="180x180"
-            href="{% if white_label_company.icon %}{{white_label_company.icon.url}} {% else %}{% static 'favicons/apple-touch-icon.png' %}{% endif %}"
+            href="{% static 'horilla_theme/assets/img/apurba-apple-touch-icon.png' %}"
         >
         <link
             rel="icon"
             type="image/png"
             sizes="32x32"
-            href="{% if white_label_company.icon %}{{white_label_company.icon.url}} {% else %}{% static 'favicons/favicon-32x32.png' %}{% endif %}"
+            href="{% static 'horilla_theme/assets/img/apurba-favicon-32x32.png' %}"
         >
         <link
             rel="icon"
             type="image/png"
             sizes="16x16"
-            href="{% if white_label_company.icon %}{{white_label_company.icon.url}} {% else %}{% static 'favicons/favicon-16x16.png' %}{% endif %}"
+            href="{% static 'horilla_theme/assets/img/apurba-favicon-16x16.png' %}"
         >
 
         {% comment %} defer, not removed: tailwind.css below is a periodically
@@ -298,7 +298,7 @@
         {% get_current_language_bidi as LANGUAGE_BIDI %}
         {% get_current_language as LANGUAGE_CODE %}
         <div hidden id="statiUrl" data-url='{% static "" %}'></div>
-        <span hidden id="whiteLabelCompany" data-company="{{ white_label_company_name }}"></span>
+        <span hidden id="whiteLabelCompany" data-company="Apurba HRM Suite"></span>
 
         <div id="reloadMessages">
             {% include "generic/messages.html" %}

@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from base.backends import ConfiguredEmailBackend
+from base.branding import BRAND_NAME
 from report.company_context import company_letterhead
 from report.engine import filters_from_dict
 from report.export import export_pdf, export_xlsx
@@ -206,7 +207,7 @@ def deliver_subscription(
         )
         filters_pairs = filters.summary_pairs()
         meta = {
-            "product_name": "Horilla HR · Standard Reports",
+            "product_name": f"{BRAND_NAME} · Standard Reports",
             "company": company,
             "user": (
                 str(subscription.owner)
@@ -249,14 +250,14 @@ def deliver_subscription(
 
         report_title = str(definition.name)
         body = (
-            f"{_('Attached is your scheduled Horilla report:')}\n\n"
+            f"{_('Attached is your scheduled %(brand)s report:') % {'brand': BRAND_NAME}}\n\n"
             f"{report_title}\n"
             f"{_('Period')}: {filters.from_date} → {filters.to_date}\n"
             f"{_('Subscription')}: {subscription.name}\n"
             f"{_('Format')}: {fmt.upper()}\n"
         )
         email = EmailMessage(
-            subject=f"[Horilla] {subscription.name}",
+            subject=f"[{BRAND_NAME}] {subscription.name}",
             body=body,
             from_email=from_email,
             to=recipients,

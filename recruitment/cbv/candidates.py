@@ -25,6 +25,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from xhtml2pdf import pisa
 
+from base.branding import BRAND_NAME, brand_logo_path
 from base.methods import has_export_access
 from employee.forms import BulkUpdateFieldForm
 from horilla.horilla_middlewares import _thread_locals
@@ -432,6 +433,8 @@ class ListCandidates(HorillaListView):
                 {
                     "headers": headers,
                     "rows": rows,
+                    "brand_name": BRAND_NAME,
+                    "logo_path": brand_logo_path(),
                 },
             )
 

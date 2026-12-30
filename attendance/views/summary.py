@@ -14,7 +14,6 @@ from collections import defaultdict
 from itertools import chain
 
 import pandas as pd
-from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -28,6 +27,7 @@ from attendance.models import (
     AttendanceSummaryHours,
     AttendanceSummaryOverride,
 )
+from base.branding import brand_logo_path
 from base.methods import (
     filtersubordinatesemployeemodel,
     get_company_leave_dates,
@@ -1222,7 +1222,7 @@ def attendance_monthly_summary_export(request):
 
     company = getattr(request, "selected_company_instance", None)
     company_title = getattr(company, "company", "") if company else ""
-    company_logo = getattr(company, "icon", "") if company else ""
+    logo_path = brand_logo_path()
     date_range_str = f"{from_date}  TO  {to_date}"
     report_title = str(_("Monthly Attendance Summary"))
 
@@ -1260,14 +1260,12 @@ def attendance_monthly_summary_export(request):
             xl_range(3, 0, 3, total_cols - 1), date_range_str, date_fmt
         )
 
-        if company_logo:
+        if logo_path:
             try:
-                import os
-
                 worksheet.insert_image(
                     "A1",
-                    str(os.path.join(settings.MEDIA_ROOT, str(company_logo))),
-                    {"x_scale": 0.25, "y_scale": 0.25},
+                    logo_path,
+                    {"x_scale": 0.3, "y_scale": 0.3},
                 )
             except Exception:
                 pass

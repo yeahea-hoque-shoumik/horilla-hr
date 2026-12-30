@@ -22,7 +22,6 @@ from urllib.parse import parse_qs
 from django import template
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.staticfiles import finders
 from django.core.files.base import ContentFile
 from django.core.mail import EmailMessage, send_mail
 from django.core.paginator import Paginator
@@ -37,6 +36,7 @@ from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_http_methods, require_POST
 
 from base.backends import ConfiguredEmailBackend
+from base.branding import brand_logo_path
 from base.methods import (
     closest_numbers,
     generate_pdf,
@@ -881,13 +881,9 @@ def email_send(request):
         for attachment in attachments:
             email.attach(*attachment)
 
-        # ✅ Attach company logo INLINE
+        # ✅ Attach product logo INLINE
         try:
-            company = candidate.recruitment_id.company_id
-            if company and company.icon and os.path.exists(company.icon.path):
-                image_path = company.icon.path
-            else:
-                image_path = finders.find("images/ui/horilla-sticker-round.png")
+            image_path = brand_logo_path()
 
             if image_path:
                 with open(image_path, "rb") as f:

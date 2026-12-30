@@ -110,10 +110,11 @@
     <div class="header">
       <div class="logo">
         {% if logo_path %}
-          <img src="{{ logo_path }}" alt="{% trans 'Company Logo' %}" / width="100px">
+          <img src="{{ logo_path }}" alt="{{ brand_name }}" width="40px">
         {% endif %}
       </div>
       <div class="header-content">
+        <div class="company-name">{{ brand_name }}</div>
         <div class="report-title">{{ report_title }}</div>
         <div class="company-name">{{ company_name }}</div>
         <div class="date-range">{{ date_range }}</div>

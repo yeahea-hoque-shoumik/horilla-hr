@@ -1,6 +1,6 @@
 {
-    "name": "Horilla",
-    "short_name": "Horilla",
+    "name": "Apurba HRM Suite",
+    "short_name": "Apurba HRM",
     "description": "Free and Open Source HR Software",
     "start_url": "/",
     "display": "standalone",
@@ -8,8 +8,8 @@
     "theme_color": "orangered",
     "icons": [
       {
-        "src": "/static/favicons/apple-touch-icon.png",
-        "sizes": "192x192",
+        "src": "/static/horilla_theme/assets/img/apurba-apple-touch-icon.png",
+        "sizes": "180x180",
         "type": "image/png"
       }
     ]

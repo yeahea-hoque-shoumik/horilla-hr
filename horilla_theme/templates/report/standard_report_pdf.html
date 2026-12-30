@@ -248,9 +248,9 @@
         </td>
         {% endif %}
         <td class="company-col">
-          <p class="company-name">{{ company_name }}</p>
+          <p class="company-name">{{ brand_name }}</p>
           {% for line in address_lines %}
-            {% if not forloop.first %}<p class="company-line">{{ line }}</p>{% endif %}
+            <p class="company-line">{{ line }}</p>
           {% endfor %}
         </td>
         <td class="report-meta meta-col">

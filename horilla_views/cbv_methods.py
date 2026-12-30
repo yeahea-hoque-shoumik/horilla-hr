@@ -46,6 +46,7 @@ from openpyxl.drawing.image import Image
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
+from base.branding import brand_logo_path
 from horilla.config import logger
 from horilla.export_safety import safe_cell
 from horilla.horilla_middlewares import _thread_locals
@@ -784,12 +785,12 @@ def flatten_dict(d, parent_key=""):
 
 def export_xlsx(json_data, columns, file_name="quick_export", extra_info=None):
     """
-    Quick export method with company info, logo, and date range header
+    Quick export method with company info, product logo, and date range header
     """
     company_name = extra_info.get("company_name", "") if extra_info else ""
     date_range = extra_info.get("date_range", "") if extra_info else ""
     report_title = extra_info.get("report_title", "Export") if extra_info else "Export"
-    logo_path = extra_info.get("logo_path", "") if extra_info else ""  # 👈 company logo
+    logo_path = brand_logo_path()
 
     top_fields = [col[0] for col in columns if len(col) == 2]
     nested_fields = [
@@ -838,7 +839,7 @@ def export_xlsx(json_data, columns, file_name="quick_export", extra_info=None):
     if logo_path:
         try:
             logo = Image(logo_path)
-            logo.width = 120
+            logo.width = 60
             logo.height = 60
             ws.add_image(logo, "A1")  # top-left corner
         except Exception as e:

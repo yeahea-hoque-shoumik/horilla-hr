@@ -103,6 +103,7 @@ from attendance.models import (
 from attendance.methods.clock_punch import work_froms_for_company
 from attendance.views.handle_attendance_errors import handle_attendance_errors
 from attendance.views.process_attendance_data import process_attendance_data
+from base.branding import brand_logo_path
 from base.forms import (
     AttendanceAllowedIPForm,
     AttendanceWorkFromIPRuleForm,
@@ -2897,7 +2898,6 @@ def work_record_export(request):
         return response
 
     company = getattr(request, "selected_company_instance", None)
-    logo_path = getattr(company, "icon", "") if company else ""
     company_title = getattr(company, "company", "") if company else ""
     company_address = getattr(company, "address", "") if company else ""
     company_location = (
@@ -2974,19 +2974,12 @@ def work_record_export(request):
         # single row's height.
         worksheet.merge_range(0, 0, 2, 0, "")
 
-        logo_full_path = (
-            str(os.path.join(settings.MEDIA_ROOT, str(logo_path)))
-            if logo_path
-            else None
-        )
+        logo_full_path = brand_logo_path()
 
-        if logo_full_path and os.path.exists(logo_full_path):
+        if logo_full_path:
             try:
-                # A fixed scale factor sizes the logo relative to its own
-                # source resolution, so it renders at a different size for
-                # every company depending on what they uploaded. Scale
-                # against the actual pixel dimensions instead, so the logo
-                # always comes out at roughly the same size in the sheet.
+                # Scale against the actual pixel dimensions, so the logo
+                # keeps this size in the sheet if the file is replaced.
                 target_size = 60
                 with Image.open(logo_full_path) as img:
                     width, height = img.size

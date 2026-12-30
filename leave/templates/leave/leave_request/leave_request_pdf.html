@@ -166,13 +166,14 @@
             <div class="logo-cell">
                 <img
                     class="company-logo"
-                    src="{{ request.scheme }}://{{ request.get_host }}{{ company_data.icon.url }}"
-                    alt="{% trans 'Company Logo' %}"
+                    src="{{ request.scheme }}://{{ request.get_host }}{% static 'horilla_theme/assets/img/apurba-logo.png' %}"
+                    alt="Apurba"
                 >
             </div>
             <div class="info-cell">
                 <div class="year-info">YEAR: {{ report_creation_date|date:"Y" }}</div>
                 <div class="company-info">
+                    <div><strong>Apurba HRM Suite</strong></div>
                     <div><strong>{% trans "COMPANY:" %}</strong> {{ company_data.company }}</div>
                     <div><strong>{% trans "ADDRESS:" %}</strong> {{ company_data.address }}</div>
                     <div><strong>{% trans "CITY:" %}</strong> {{ company_data.city }}</div>

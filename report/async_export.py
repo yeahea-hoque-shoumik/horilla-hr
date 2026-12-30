@@ -9,6 +9,8 @@ from typing import Optional
 from django.core.mail import EmailMessage
 from django.utils.translation import gettext as _
 
+from base.branding import BRAND_NAME
+
 logger = logging.getLogger(__name__)
 
 # The view promises the user an email, so a concurrency ceiling is needed: an
@@ -98,7 +100,8 @@ def queue_export_email(
                 )
                 return
 
-            subject = _("Horilla report ready: %(name)s") % {
+            subject = _("%(brand)s report ready: %(name)s") % {
+                "brand": BRAND_NAME,
                 "name": str(definition.name)
             }
             body = _(
@@ -153,7 +156,8 @@ def _notify_failure(to_email: str, slug: str) -> None:
         definition = get_report(slug)
         name = str(definition.name) if definition else slug
         EmailMessage(
-            subject=_("Horilla report export failed: %(name)s") % {"name": name},
+            subject=_("%(brand)s report export failed: %(name)s")
+            % {"brand": BRAND_NAME, "name": name},
             body=_(
                 "Your requested export could not be generated.\n\n"
                 "Report: %(name)s\n\n"
