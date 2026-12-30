@@ -573,10 +573,9 @@ def build_breadcrumbs(request):
     independent of session state.
     """
     base_url = request.build_absolute_uri("/")
-    company = white_labelling_company(request)["white_label_company_name"]
     root = {
         "url": f"{base_url}?breadcrumb_nav=true",
-        "name": company,
+        "name": "Home",
         "found": True,
         "clickable": True,
     }
@@ -846,9 +845,8 @@ def breadcrumbs(request):
     except Exception:
         logger.exception("Failed building breadcrumbs for %s", request.path)
         base_url = request.build_absolute_uri("/")
-        company = white_labelling_company(request)["white_label_company_name"]
         fallback = [
-            {"url": base_url, "name": company, "found": True, "clickable": True}
+            {"url": base_url, "name": "Home", "found": True, "clickable": True}
         ]
         request.session["breadcrumbs"] = fallback
         return {"breadcrumbs": fallback}
