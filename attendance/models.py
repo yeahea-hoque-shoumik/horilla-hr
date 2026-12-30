@@ -1780,6 +1780,13 @@ class AttendanceGeneralSetting(HorillaModel):
             "Enabling this feature allows employees to record their attendance using the Check-In/Check-Out button."
         ),
     )
+    allow_multiple_check_in = models.BooleanField(
+        default=True,
+        verbose_name=_("Allow Multiple Check-Ins Per Day"),
+        help_text=_(
+            "When disabled, an employee who has checked in and out cannot check in again for the same attendance day."
+        ),
+    )
     company_id = models.ForeignKey(Company, on_delete=models.CASCADE, null=True)
     objects = HorillaCompanyManager()
 

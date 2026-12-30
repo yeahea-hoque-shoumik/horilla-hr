@@ -113,6 +113,50 @@ def ensure_work_from_allowed(employee, work_from, on_date):
         )
 
 
+def multiple_check_in_allowed(employee):
+    """
+    The employee's own company setting, else the global one, else allowed.
+    The session's selected company is ignored so switching it changes nothing.
+    """
+    from attendance.models import AttendanceGeneralSetting
+
+    settings_qs = AttendanceGeneralSetting.objects.entire()
+    company = _company(employee)
+    setting = settings_qs.filter(company_id=company).first() if company else None
+    setting = setting or settings_qs.filter(company_id__isnull=True).first()
+    return setting is None or setting.allow_multiple_check_in
+
+
+def ensure_single_check_in(employee, attendance_date):
+    """
+    Refuse a second check-in for an attendance day when the company allows one.
+
+    Uses the attendance day, not the calendar date, so both halves of a night
+    shift count as the same day.
+    """
+    from attendance.models import Attendance, AttendanceActivity
+
+    if multiple_check_in_allowed(employee):
+        return
+    punches = AttendanceActivity.objects.entire().filter(
+        employee_id=employee, attendance_date=attendance_date
+    )
+    # Records entered by HR or imported may have no activity behind them.
+    completed = Attendance.objects.entire().filter(
+        employee_id=employee,
+        attendance_date=attendance_date,
+        attendance_clock_out__isnull=False,
+        is_validate_request=False,
+    )
+    if punches.exists() or completed.exists():
+        raise PunchError(
+            _(
+                "You have already checked in for this day. "
+                "Your company allows only one check-in per day."
+            )
+        )
+
+
 def _ip_in_networks(ip, networks):
     try:
         address = ipaddress.ip_address(ip)

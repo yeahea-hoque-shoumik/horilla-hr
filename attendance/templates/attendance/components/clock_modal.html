@@ -129,9 +129,9 @@
 
             <div class="cpm-actions">
                 <button type="button" class="cpm-btn cpm-cancel" data-clock-cancel>{% trans "Cancel" %}</button>
-                <button type="submit" class="cpm-btn cpm-submit{% if mode == 'out' %} cpm-out{% endif %}">
+                {% if not check_in_blocked %}<button type="submit" class="cpm-btn cpm-submit{% if mode == 'out' %} cpm-out{% endif %}">
                     {% if mode == "out" %}{% trans "Check Out" %}{% else %}{% trans "Check In" %}{% endif %}
-                </button>
+                </button>{% endif %}
             </div>
         </form>
     </div>

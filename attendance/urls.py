@@ -811,6 +811,11 @@ urlpatterns = [
         name="enable-disable-check-in",
     ),
     path(
+        "enable-disable-multiple-check-in/",
+        views.enable_disable_multiple_check_in,
+        name="enable-disable-multiple-check-in",
+    ),
+    path(
         "grace-settings-view/",
         views.grace_time_view,
         name="grace-settings-view",

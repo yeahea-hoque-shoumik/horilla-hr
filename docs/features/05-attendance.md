@@ -17,6 +17,7 @@ This area records when employees work. It takes check-ins and check-outs from th
 
 - Employees check in and out from the top of the screen, from the mobile app, through biometric devices, through a spreadsheet import, or by automatic check-out.
 - A day can have several in-and-out pairs ("activities"), breaks, and a running "at work" timer.
+- Per company, HR can turn off **Allow Multiple Check-Ins Per Day** (Settings, Attendance Rules). An employee who has already checked in for that attendance day is then refused another check-in on the web and in the mobile app. It is on by default. Biometric device punches are not limited, because a device cannot show the refusal and the punch would be lost (`attendance/methods/clock_punch.py`).
 - Web and mobile check-ins and check-outs use the employee's own **time zone** (see [How the system works overall](00-how-the-system-works.md)).
 - Rule: a **night shift** (one that starts later in the day than it ends) runs from noon to noon. A check-in before 12:00 on a night shift belongs to the previous day's attendance. Reason (from a code comment): the system treats a night shift as a 24-hour period from noon to the next day's noon (`attendance/views/clock_in_out.py`).
 

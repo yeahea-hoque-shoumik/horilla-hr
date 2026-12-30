@@ -3184,6 +3184,34 @@ def enable_disable_check_in(request):
 
 
 @login_required
+@hx_request_required
+@permission_required("attendance.change_attendancegeneralsetting")
+def enable_disable_multiple_check_in(request):
+    """
+    Allow or refuse several check-ins per day for the selected company. With
+    "all" selected, every company the user may manage changes.
+    """
+    if request.method == "POST":
+        enable = bool(request.POST.get("isChecked"))
+        company = get_session_company(request)
+        # Not entire(): "All my companies" must not reach other companies.
+        settings_qs = AttendanceGeneralSetting.objects.filter()
+        if company is not None:
+            settings_qs = settings_qs.filter(company_id=company)
+        # No get_or_create: company_id=None can have more than one row.
+        if not settings_qs.filter(company_id=company).exists():
+            AttendanceGeneralSetting.objects.create(company_id=company)
+        settings_qs.update(allow_multiple_check_in=enable)
+        messages.success(
+            request,
+            _("Multiple check-ins per day has been successfully {}.").format(
+                _("enabled") if enable else _("disabled")
+            ),
+        )
+    return HttpResponse("")
+
+
+@login_required
 @permission_required("attendance.view_attendancevalidationcondition")
 def time_policies_settings_view(request):
     """

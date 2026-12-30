@@ -30,6 +30,7 @@ from attendance.methods.clock_punch import (
     current_open_activity,
     ensure_after_check_in,
     ensure_after_last_punch,
+    ensure_single_check_in,
     is_network_allowed,
     latest_open_activity,
     parse_punch_time,
@@ -280,6 +281,7 @@ def _render_clock_modal(request, error="", extra_work_date=None):
     work_froms = list(available_work_froms(employee)) if mode == "in" else []
     needs_geo = _company_fence_on(company)
 
+    check_in_blocked = False
     if mode == "in":
         if extra_work_date is None and not request.POST:
             attendance_date = resolve_shift_day(
@@ -287,7 +289,12 @@ def _render_clock_modal(request, error="", extra_work_date=None):
                 local_now.date(),
                 strtime_seconds(local_now.strftime("%H:%M")),
             )[0]
-            if needs_extra_work_confirmation(employee, attendance_date):
+            try:
+                ensure_single_check_in(employee, attendance_date)
+            except PunchError as blocked:
+                check_in_blocked = True
+                error = str(blocked)
+            if not check_in_blocked and needs_extra_work_confirmation(employee, attendance_date):
                 extra_work_date = attendance_date
 
     posted = request.POST if request.method == "POST" else {}
@@ -302,6 +309,7 @@ def _render_clock_modal(request, error="", extra_work_date=None):
         "work_froms": work_froms,
         "selected_work_from": selected_work_from,
         "error": error,
+        "check_in_blocked": check_in_blocked,
         "extra_work_date": extra_work_date,
         "needs_geo": needs_geo,
         "local_now": local_now,
@@ -414,6 +422,7 @@ def clock_in(request):
             ) = resolve_shift_day(shift, date_today, now_sec)
             if not request.__dict__.get("datetime"):
                 try:
+                    ensure_single_check_in(employee, attendance_date)
                     ensure_work_from_allowed(employee, work_from, attendance_date)
                 except PunchError as error:
                     return _render_clock_modal(request, error=str(error))

@@ -21,6 +21,7 @@ from attendance.methods.clock_punch import (
     CHECK_OUT_NETWORK_ERROR,
     PunchError,
     effective_work_from,
+    ensure_single_check_in,
     ensure_work_from_allowed,
     is_network_allowed,
     latest_open_activity,
@@ -180,6 +181,7 @@ class ClockInAPIView(APIView):
                 payload = request.data if hasattr(request.data, "get") else {}
                 raw_work_from = payload.get("work_from")
                 try:
+                    ensure_single_check_in(employee, attendance_date)
                     if raw_work_from in (None, ""):
                         # Older app versions send nothing: use the effective default.
                         work_from = effective_work_from(employee) or resolve_work_from(
