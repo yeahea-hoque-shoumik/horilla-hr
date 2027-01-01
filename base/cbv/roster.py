@@ -583,16 +583,7 @@ class RosterTemplateDownloadView(View):
         specific_employee_off = {}
         for h in holidays.filter(is_specific=True).prefetch_related("employees"):
             h_end = h.end_date or h.start_date
-            applicable_dates = [
-                d
-                for d in date_range
-                if (
-                    h.recurring
-                    and h.start_date.month == d.month
-                    and h.start_date.day == d.day
-                )
-                or (not h.recurring and h.start_date <= d <= h_end)
-            ]
+            applicable_dates = [d for d in date_range if h.start_date <= d <= h_end]
             for emp in h.employees.all():
                 emp_off = specific_employee_off.setdefault(emp.pk, {})
                 for d in applicable_dates:

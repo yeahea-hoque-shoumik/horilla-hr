@@ -15,6 +15,7 @@ from base.filters import HolidayFilter
 from base.forms import HolidayForm, HolidaysColumnExportForm
 from base.methods import has_export_access
 from base.models import Holidays
+from horilla.methods import handle_no_permission
 from horilla_views.cbv_methods import (
     hx_request_required,
     login_required,
@@ -44,8 +45,6 @@ class HolidayListView(HorillaListView):
     list view
     """
 
-    bulk_update_fields = ["recurring"]
-
     filter_class = HolidayFilter
     model = Holidays
     quick_export = False
@@ -54,16 +53,17 @@ class HolidayListView(HorillaListView):
         super().__init__(**kwargs)
         self.search_url = reverse("holiday-filter")
         self.view_id = "holidaydelete"
-        if self.request.user.has_perm(
-            "base.change_holidays"
-        ) or self.request.user.has_perm("base.delete_holidays"):
+        if any(
+            self.request.user.has_perm(f"base.{action}_holidays")
+            for action in ("add", "change", "delete")
+        ):
             self.action_method = "holidays_actions"
 
     columns = [
         (_("Holiday Name"), "name"),
         (_("Start Date"), "start_date"),
         (_("End Date"), "end_date"),
-        (_("Recurring"), "get_recurring_status"),
+        (_("Year"), "year"),
         (_("Available for All"), "get_available_for_all_status"),
         (_("Company"), "get_company_name"),
     ]
@@ -168,7 +168,7 @@ class HolidayDetailView(HorillaDetailedView):
         (_("Holiday Name"), "name"),
         (_("Start Date"), "start_date"),
         (_("End Date"), "end_date"),
-        (_("Recurring"), "get_recurring_status"),
+        (_("Year"), "year"),
         (_("Available for All"), "get_available_for_all_status"),
         (_("Department"), "get_department_names"),
         (_("Job Position"), "get_job_position_names"),
@@ -215,6 +215,20 @@ class HolidayFormView(HorillaFormView):
     # not force it to the session company.
     restrict_company_field = False
 
+    def get_required_permission(self) -> str:
+        """
+        Creating needs the add permission, editing an existing holiday the
+        change permission.
+        """
+        if self.kwargs.get("pk"):
+            return "base.change_holidays"
+        return "base.add_holidays"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.has_perm(self.get_required_permission()):
+            return handle_no_permission(request)
+        return super().dispatch(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.form.instance.pk:
@@ -243,6 +257,10 @@ class HolidayDuplicateFormView(HolidayFormView):
 
     new_display_title = _("Duplicate Holiday")
 
+    def get_required_permission(self) -> str:
+        # the pk is only the source to copy from; a new record is created
+        return "base.add_holidays"
+
     def get_queryset(self):
         # the form always creates a new record (an unsaved blank instance)
         return Holidays()
@@ -267,7 +285,6 @@ class HolidayDuplicateFormView(HolidayFormView):
                     "name": f"{original.name} (copy)"[:30],
                     "start_date": original.start_date,
                     "end_date": original.end_date,
-                    "recurring": original.recurring,
                     "available_for_all": not original.is_specific,
                     "department": list(
                         original.department.values_list("pk", flat=True)

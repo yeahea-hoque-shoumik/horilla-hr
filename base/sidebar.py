@@ -435,7 +435,6 @@ class BaseSettings:
         #         {"text": _("Public Holiday"), "description": _("Name of the public holiday")},
         #         {"text": _("Holiday Start Date"), "description": _("Start date")},
         #         {"text": _("Holiday End Date"), "description": _("End date")},
-        #         {"text": _("Recurring Holiday"), "description": _("Whether this holiday repeats every year")},
         #     ],
         # },
     ]

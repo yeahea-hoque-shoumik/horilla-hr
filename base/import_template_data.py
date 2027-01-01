@@ -50,10 +50,10 @@ IMPORT_TEMPLATES = {
         ],
     },
     "holiday": {
-        "columns": ["Holiday Name", "Start Date", "End Date", "Recurring", "Company"],
+        "columns": ["Holiday Name", "Start Date", "End Date", "Company"],
         "rows": [
-            ["New Year's Day", "2025-01-01", "2025-01-01", "yes", ""],
-            ["Annual Shutdown", "2025-12-24", "2025-12-26", "no", "Company name"],
+            ["New Year's Day", "2025-01-01", "2025-01-01", ""],
+            ["Annual Shutdown", "2025-12-24", "2025-12-26", "Company name"],
         ],
     },
     "asset": {

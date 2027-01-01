@@ -155,8 +155,172 @@ class HolidayViewTests(TestCase):
         self.assertEqual(Holidays.objects.count(), 1)
 
 
+class HolidayViewPermissionTests(TestCase):
+    """The form views must enforce permissions, not only hide their buttons."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from horilla.testkit import make_employee, make_user
+
+        cls.company = make_company("Perm Corp")
+        cls.user = make_user("holiday_plain")
+        make_employee(company=cls.company, email="hp@test.horilla", user=cls.user)
+        cls.holiday = Holidays.objects.create(
+            name="Existing",
+            start_date=date(2026, 11, 5),
+            end_date=date(2026, 11, 5),
+            company_id=cls.company,
+        )
+
+    def _grant(self, *codenames):
+        from django.contrib.auth.models import Permission
+
+        self.user.user_permissions.set(
+            Permission.objects.filter(
+                content_type__app_label="base", codename__in=codenames
+            )
+        )
+
+    def _request(self, method, name):
+        from django.urls import reverse
+
+        kwargs = {} if name == "holiday-creation" else {"pk": self.holiday.pk}
+        self.client.force_login(self.user)
+        session = self.client.session
+        session["selected_company"] = str(self.company.pk)
+        session.save()
+        data = {}
+        if method == "post":
+            data = {
+                "name": "Changed",
+                "start_date": "2026-11-20",
+                "end_date": "2026-11-20",
+                "available_for_all": "on",
+                "company_id": self.company.pk,
+            }
+        return getattr(self.client, method)(
+            reverse(name, kwargs=kwargs), data, HTTP_HX_REQUEST="true"
+        )
+
+    def _names(self):
+        return sorted(Holidays.objects.entire().values_list("name", flat=True))
+
+    def _assert_denied(self, name):
+        self.assertTemplateUsed(self._request("get", name), "decorator_404.html")
+        self.assertTemplateUsed(self._request("post", name), "decorator_404.html")
+        self.assertEqual(self._names(), ["Existing"])
+
+    def test_denied_without_permission(self):
+        for name in ("holiday-creation", "holiday-update", "duplicate-holiday"):
+            with self.subTest(name=name):
+                self._assert_denied(name)
+
+    def test_change_permission_does_not_allow_creating(self):
+        self._grant("change_holidays")
+        for name in ("holiday-creation", "duplicate-holiday"):
+            with self.subTest(name=name):
+                self._assert_denied(name)
+
+    def test_add_permission_does_not_allow_updating(self):
+        self._grant("add_holidays")
+        self._assert_denied("holiday-update")
+
+    def test_add_permission_allows_create(self):
+        self._grant("add_holidays")
+        self._request("post", "holiday-creation")
+        self.assertEqual(self._names(), ["Changed", "Existing"])
+
+    def test_add_permission_allows_duplicate(self):
+        self._grant("add_holidays")
+        self._request("post", "duplicate-holiday")
+        self.assertEqual(self._names(), ["Changed", "Existing"])
+
+    def test_change_permission_allows_update(self):
+        self._grant("change_holidays")
+        self._request("post", "holiday-update")
+        self.assertEqual(self._names(), ["Changed"])
+
+
+class HolidayYearTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from django.utils import timezone
+
+        from horilla.testkit import make_employee, make_user
+
+        cls.company = make_company("Year Corp")
+        cls.user = make_user("holiday_year", is_superuser=True)
+        make_employee(company=cls.company, email="hy@test.horilla", user=cls.user)
+        cls.current = timezone.localdate().year
+        # bulk_create bypasses save(), like the spreadsheet import
+        Holidays.objects.bulk_create(
+            Holidays(
+                name=f"Holiday {year}",
+                start_date=date(year, 12, 31),
+                end_date=date(year + 1, 1, 1),
+                company_id=cls.company,
+            )
+            for year in (cls.current - 1, cls.current)
+        )
+
+    def _filtered(self, data):
+        from base.filters import HolidayFilter
+
+        queryset = Holidays.objects.entire()
+        return [h.name for h in HolidayFilter(data, queryset=queryset).qs]
+
+    def test_year_follows_start_date(self):
+        holiday = Holidays.objects.entire().get(name=f"Holiday {self.current}")
+        self.assertEqual(holiday.year, self.current)
+        holiday.start_date = date(self.current - 3, 5, 1)
+        holiday.save()
+        holiday.refresh_from_db()
+        self.assertEqual(holiday.year, self.current - 3)
+
+    def test_filter_defaults_to_current_year(self):
+        for data in ({}, {"year": ""}, {"year": "abc"}):
+            with self.subTest(data=data):
+                self.assertEqual(self._filtered(data), [f"Holiday {self.current}"])
+
+    def test_filter_by_year(self):
+        last = self.current - 1
+        self.assertEqual(self._filtered({"year": str(last)}), [f"Holiday {last}"])
+        self.assertEqual(self._filtered({"year": str(last - 5)}), [])
+
+    def test_list_and_filter_panel(self):
+        from django.urls import reverse
+
+        self.client.force_login(self.user)
+        session = self.client.session
+        session["selected_company"] = str(self.company.pk)
+        session.save()
+        last = self.current - 1
+        url = reverse("holiday-filter")
+
+        response = self.client.get(url, HTTP_HX_REQUEST="true")
+        self.assertContains(response, f"Holiday {self.current}")
+        self.assertNotContains(response, f"Holiday {last}")
+
+        response = self.client.get(url, {"year": last}, HTTP_HX_REQUEST="true")
+        self.assertContains(response, f"Holiday {last}")
+        self.assertNotContains(response, f"Holiday {self.current}")
+
+        for name in ("holiday-navbar", "holiday-nav-export"):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name), HTTP_HX_REQUEST="true")
+                self.assertContains(
+                    response,
+                    f'<option value="{self.current}" selected>{self.current}</option>',
+                    html=True,
+                )
+                self.assertContains(
+                    response, f'<option value="{last}">{last}</option>', html=True
+                )
+
+
 class HolidayImportTests(TestCase):
     def test_csv_import_company_column(self):
+        # old template layout: the "Recurring" column is ignored
         from django.core.files.uploadedfile import SimpleUploadedFile
 
         from base.views import csv_holiday_import
@@ -195,10 +359,10 @@ class HolidayImportTests(TestCase):
         company = make_company("Sel Corp")
         make_company("Other Import Corp")
         csv_data = (
-            "Holiday Name,Start Date,End Date,Recurring,Company\n"
-            "Ok,2026-04-01,2026-04-01,no,Sel Corp\n"
-            "Blank,2026-04-02,2026-04-02,no,\n"
-            "Wrong,2026-04-03,2026-04-03,no,Other Import Corp\n"
+            "Holiday Name,Start Date,End Date,Company\n"
+            "Ok,2026-04-01,2026-04-01,Sel Corp\n"
+            "Blank,2026-04-02,2026-04-02,\n"
+            "Wrong,2026-04-03,2026-04-03,Other Import Corp\n"
         )
         errors, total = csv_holiday_import(
             SimpleUploadedFile("h.csv", csv_data.encode(), content_type="text/csv"),

@@ -3585,7 +3585,6 @@ class HolidayForm(ModelForm):
         job_positions = self.cleaned_data.get("job_position")
         direct_employees = self.cleaned_data.get("employees")
         instance.is_specific = not self.cleaned_data.get("available_for_all")
-        instance.assigning_type = None
         if commit:
             instance.save()
             instance.department.set(departments or [])
@@ -3630,8 +3629,6 @@ class HolidayForm(ModelForm):
         )
         self.fields["is_specific"].widget = forms.HiddenInput()
         self.fields["is_specific"].required = False
-        self.fields["assigning_type"].widget = forms.HiddenInput()
-        self.fields["assigning_type"].required = False
         self.fields["department"].required = False
         self.fields["job_position"].required = False
         self.fields["employees"].required = False
@@ -3653,7 +3650,6 @@ class HolidayForm(ModelForm):
                 "name",
                 "start_date",
                 "end_date",
-                "recurring",
                 "available_for_all",
                 "department",
                 "job_position",
@@ -3692,7 +3688,6 @@ class HolidaysColumnExportForm(forms.Form):
             "name",
             "start_date",
             "end_date",
-            "recurring",
         ]
 
 

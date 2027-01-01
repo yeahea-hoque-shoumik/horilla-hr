@@ -3087,7 +3087,6 @@
       "name": "New Year's Day",
       "start_date": "2025-01-01",
       "end_date": "2025-01-01",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3102,7 +3101,6 @@
       "name": "Good Friday",
       "start_date": "2025-04-18",
       "end_date": "2025-04-18",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3117,7 +3115,6 @@
       "name": "Easter Monday",
       "start_date": "2025-04-21",
       "end_date": "2025-04-21",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3132,7 +3129,6 @@
       "name": "Eid al-Fitr",
       "start_date": "2025-03-31",
       "end_date": "2025-03-31",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3147,7 +3143,6 @@
       "name": "Eid al-Adha",
       "start_date": "2025-06-07",
       "end_date": "2025-06-07",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3162,7 +3157,6 @@
       "name": "Labor Day",
       "start_date": "2025-05-01",
       "end_date": "2025-05-01",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3177,7 +3171,6 @@
       "name": "World Health Day",
       "start_date": "2025-04-07",
       "end_date": "2025-04-07",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3192,7 +3185,6 @@
       "name": "United Nations Day",
       "start_date": "2025-10-24",
       "end_date": "2025-10-24",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3207,7 +3199,6 @@
       "name": "Children's Day",
       "start_date": "2025-11-20",
       "end_date": "2025-11-20",
-      "recurring": false,
       "company_id": null
     }
   },
@@ -3222,7 +3213,6 @@
       "name": "Christmas",
       "start_date": "2025-12-25",
       "end_date": "2025-12-25",
-      "recurring": false,
       "company_id": null
     }
   },

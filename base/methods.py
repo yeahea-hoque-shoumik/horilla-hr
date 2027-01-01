@@ -1526,10 +1526,7 @@ def is_holiday(date, employee=None, company=None):
         source = Holidays.objects.entire().filter(
             Q(company_id=company) | Q(company_id__isnull=True)
         )
-    holidays = source.filter(
-        Q(start_date__lte=date, end_date__gte=date)
-        | Q(recurring=True, start_date__month=date.month, start_date__day=date.day)
-    )
+    holidays = source.filter(start_date__lte=date, end_date__gte=date)
     if employee is not None:
         holidays = holidays.filter(Q(is_specific=False) | Q(employees=employee))
     holiday = holidays.first()

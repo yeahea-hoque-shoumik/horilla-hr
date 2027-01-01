@@ -1,7 +1,7 @@
 {% load basefilters i18n static %}
 
 <div class="flex items-center gap-2 flex-wrap">
-    {% if perms.base.change_holidays %}
+    {% if perms.base.add_holidays %}
         <a
             hx-get="{% url 'duplicate-holiday' instance.id %}?{{pd}}"
             hx-target="#genericModalBody"
@@ -12,6 +12,8 @@
             <ion-icon name="copy-outline"></ion-icon>
             {% trans 'Duplicate' %}
         </a>
+    {% endif %}
+    {% if perms.base.change_holidays %}
         <a
             hx-get="{% url 'holiday-update' instance.id %}?{{pd}}"
             hx-target="#genericModalBody"

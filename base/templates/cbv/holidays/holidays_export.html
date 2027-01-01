@@ -41,6 +41,15 @@
                 <div class="oh-accordion-header">{% trans "Holiday" %}</div>
                 <div class="oh-accordion-body">
                     <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <div class="oh-input-group">
+                                <label
+                                    class="oh-label"
+                                    for="{{ export_filter.form.year.id_for_label }}"
+                                >{% trans "Year" %}</label>
+                                {{ export_filter.form.year }}
+                            </div>
+                        </div>
                         <div class="col-sm-12 col-md-12 col-lg-6">
                             <div class="oh-input-group">
                                 <label
@@ -57,15 +66,6 @@
                                     for="{{ export_filter.form.to_date.id_for_label }}"
                                 >{% trans "To Date" %}</label>
                                 {{ export_filter.form.to_date }}
-                            </div>
-                        </div>
-                        <div class="col-sm-12 col-md-12">
-                            <div class="oh-input-group">
-                                <label
-                                    class="oh-label"
-                                    for="{{ export_filter.form.recurring.id_for_label }}"
-                                >{% trans "Recurring" %}</label>
-                                {{ export_filter.form.recurring }}
                             </div>
                         </div>
                     </div>

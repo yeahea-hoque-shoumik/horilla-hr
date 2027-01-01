@@ -11,6 +11,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.db.models import Case, Q, When
+from django.db.models.functions import ExtractYear
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.html import format_html
@@ -2962,23 +2963,19 @@ class TrackLateComeEarlyOut(HorillaModel):
 
 
 class Holidays(HorillaModel):
-    ASSIGNING_TYPE = [
-        ("department", _("Department")),
-        ("job_position", _("Job Position")),
-        ("employee", _("Employee")),
-    ]
     name = models.CharField(max_length=30, null=False, verbose_name=_("Name"))
     start_date = models.DateField(verbose_name=_("Start Date"))
     end_date = models.DateField(null=True, blank=True, verbose_name=_("End Date"))
-    recurring = models.BooleanField(default=False, verbose_name=_("Recurring"))
-    is_specific = models.BooleanField(default=False, verbose_name=_("Specific"))
-    assigning_type = models.CharField(
-        choices=ASSIGNING_TYPE,
-        max_length=100,
-        null=True,
-        blank=True,
-        verbose_name=_("Assigning Type"),
+    # Computed by the database, so it always matches start_date (also for
+    # imports and bulk writes). A holiday spanning New Year belongs to the year
+    # it starts in.
+    year = models.GeneratedField(
+        expression=ExtractYear("start_date"),
+        output_field=models.IntegerField(),
+        db_persist=True,
+        verbose_name=_("Year"),
     )
+    is_specific = models.BooleanField(default=False, verbose_name=_("Specific"))
     department = models.ManyToManyField(
         Department,
         blank=True,
@@ -3050,19 +3047,8 @@ class Holidays(HorillaModel):
             context={"instance": self},
         )
 
-    def get_recurring_status(self):
-        """
-        recurring data
-        """
-        return _("Yes") if self.recurring else _("No")
-
     def get_is_specific_status(self):
         return _("Yes") if self.is_specific else _("No")
-
-    def get_assigning_type_label(self):
-        if not self.is_specific or not self.assigning_type:
-            return "-"
-        return dict(self.ASSIGNING_TYPE).get(self.assigning_type, "-")
 
     def get_department_names(self):
         depts = self.department.all()

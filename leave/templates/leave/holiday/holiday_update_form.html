@@ -47,8 +47,6 @@
         {{ form.end_date }}
         {{ form.end_date.errors }}
 
-        <label class="oh-label d-block" for="{{ form.recurring.id_for_label }}">{% trans "Recurring" %}</label>
-        <div class="oh-switch">{{ form.recurring }} {{ form.recurring.errors }}</div>
         <div class="oh-modal__dialog-footer p-0">
             <button type="submit" class="oh-btn oh-btn--secondary oh-btn--shadow">
                 {% trans "Save" %}

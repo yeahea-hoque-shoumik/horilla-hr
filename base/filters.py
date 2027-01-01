@@ -9,6 +9,7 @@ import django_filters
 from django import forms
 from django.db.models import Q, Value
 from django.db.models.functions import Coalesce, Concat
+from django.utils import timezone
 from django.utils.translation import gettext as __
 from django_filters import CharFilter, DateFilter, filters
 
@@ -977,13 +978,34 @@ class MailServerFilter(HorillaFilterSet):
         return ((queryset.filter(username__icontains=value))).distinct()
 
 
+def holiday_year_choices():
+    """
+    Years that have holidays, plus the current one. The current year comes
+    first because the nav's applied-filter count treats a select's first choice
+    as "not filtered".
+    """
+    current_year = timezone.localdate().year
+    years = set(Holidays.objects.order_by().values_list("year", flat=True).distinct())
+    years.discard(current_year)
+    return [(year, str(year)) for year in [current_year, *sorted(years, reverse=True)]]
+
+
 class HolidayFilter(HorillaFilterSet):
     """
     Filter class for Holidays model.
 
-    This filter allows searching Holidays objects based on name and date range.
+    This filter allows searching Holidays objects based on name, year and date
+    range. Without a (valid) year it returns the current year's holidays.
     """
 
+    year = filters.NumberFilter(
+        field_name="year",
+        label=__("Year"),
+        widget=forms.Select(
+            choices=holiday_year_choices,
+            attrs={"class": "oh-select oh-select-2 w-100"},
+        ),
+    )
     search = filters.CharFilter(field_name="name", lookup_expr="icontains")
     from_date = DateFilter(
         field_name="start_date",
@@ -1006,12 +1028,17 @@ class HolidayFilter(HorillaFilterSet):
         """
 
         model = Holidays
-        fields = {
-            "recurring": ["exact"],
-        }
+        fields = []
 
     def __init__(self, data=None, queryset=None, *, request=None, prefix=None):
+        current_year = timezone.localdate().year
+        if data is not None:
+            key = f"{prefix}-year" if prefix else "year"
+            if not str(data.get(key) or "").strip().isdecimal():
+                data = data.copy()
+                data[key] = str(current_year)
         super().__init__(data=data, queryset=queryset, request=request, prefix=prefix)
+        self.form.fields["year"].initial = current_year
         for field in self.form.fields.keys():
             self.form.fields[field].widget.attrs["id"] = f"{uuid.uuid4()}"
         self.form.fields["from_date"].label = (

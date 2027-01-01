@@ -61,7 +61,6 @@
         >
           {% trans "End Date" %}
         </div>
-        <div class="oh-sticky-table__th">{% trans "Recurring" %}</div>
         {% if perms.base.change_holidays or perms.base.delete_holidays %}
           <div class="oh-sticky-table__th">{% trans "Actions" %}</div>
         {% endif %}
@@ -86,13 +85,6 @@
         </div>
         <div class="oh-sticky-table__td dateformat_changer">
           {{holiday.end_date}}
-        </div>
-        <div class="oh-sticky-table__td">
-          {% if holiday.recurring %}
-            {% trans "Yes" %}
-          {% else %}
-            {% trans "No"%}
-          {% endif %}
         </div>
         {% if perms.base.change_holidays or perms.base.delete_holidays %}
         <div class="oh-sticky-table__td">

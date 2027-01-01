@@ -14,10 +14,7 @@ This area records the days the company does not work: public holidays and regula
 ### Public holidays
 
 - A holiday is a single day or a range of days. It can apply to everyone or only to chosen employees, departments or job positions.
-- A holiday can be marked as recurring. Holidays can be imported from and exported to a spreadsheet.
-- Rule: the day after a recurring holiday ends, it is moved to the same dates next year. Reason: recurring holidays should not need to be entered again every year.
-
-> Flag (risk): if moving a recurring holiday to next year would clash with a holiday that already exists, the move is skipped and only a technical log line is written (`base/scheduler.py`). Business effect: the holiday quietly disappears from next year's calendar, and nobody in HR is told.
+- Each year's holidays are added separately by an admin; nothing is carried over from the year before. The holiday list and export show the current year unless another year is chosen in the filter. Holidays can be imported from and exported to a spreadsheet.
 
 ### Weekly days off (company leaves)
 
@@ -46,7 +43,6 @@ These come from the permission checks on the holiday and announcement screens (`
 
 ## Recommendations
 
-- Suggestion: when a recurring holiday cannot be moved to next year, tell HR on screen or by notification instead of only writing a log line.
 - Suggestion: show HR, before saving, how a new holiday changes leave day counts and overtime.
 
 ## Related documents
@@ -58,4 +54,5 @@ These come from the permission checks on the holiday and announcement screens (`
 
 | Date | What changed | Who changed it |
 |---|---|---|
+| 2027-01-01 | Recurring holidays and their yearly roll-over were removed. | Claude |
 | 2026-11-19 | First version. | Claude (AI-DLC developer agent) |

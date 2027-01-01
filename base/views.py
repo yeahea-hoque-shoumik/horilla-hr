@@ -8197,8 +8197,10 @@ def csv_holiday_import(file, selected_company=None):
     - "Holiday Name": Name of the holiday (string)
     - "Start Date": Start date of the holiday (date string in a recognized format)
     - "End Date": End date of the holiday (date string in a recognized format)
-    - "Recurring": Indicates whether the holiday recurs ("yes" or "no")
     - "Company": Optional company name; blank applies the holiday to all companies
+
+    Columns are matched by header, so files from older templates that still
+    have a "Recurring" column can be imported; that column is ignored.
     """
     holiday_list, error_list = [], []
     file_name = settings.FILE_STORAGE.save(
@@ -8206,22 +8208,23 @@ def csv_holiday_import(file, selected_company=None):
     )
     holiday_file = settings.FILE_STORAGE.path(file_name)
 
-    with open(holiday_file, errors="ignore") as csv_file:
-        reader = csv.reader(csv_file)
-        next(reader)
+    total_rows = 0
+    # utf-8-sig drops the BOM Excel writes, which would corrupt the first header
+    with open(holiday_file, encoding="utf-8-sig", errors="ignore") as csv_file:
+        reader = csv.DictReader(csv_file)
+        reader.fieldnames = [name.strip() for name in reader.fieldnames or []]
 
         for total_rows, row in enumerate(reader, start=1):
             save = True
+            holiday_dict = {
+                column: row.get(column) or ""
+                for column in ("Holiday Name", "Start Date", "End Date", "Company")
+            }
             try:
-                name, start_date, end_date, recurring, *rest = row
-                company_name = rest[0] if rest else ""
-                holiday_dict = {
-                    "Holiday Name": name,
-                    "Start Date": start_date,
-                    "End Date": end_date,
-                    "Recurring": recurring,
-                    "Company": company_name,
-                }
+                name = holiday_dict["Holiday Name"]
+                start_date = holiday_dict["Start Date"]
+                end_date = holiday_dict["End Date"]
+                company_name = holiday_dict["Company"]
 
                 company, company_error = _resolve_holiday_company(
                     company_name, selected_company
@@ -8245,20 +8248,12 @@ def csv_holiday_import(file, selected_company=None):
                     holiday_dict["End Date Error"] = _("Invalid end date format.")
                     error_list.append(holiday_dict)
 
-                if recurring.lower() not in ["yes", "no"]:
-                    save = False
-                    holiday_dict["Recurring Field Error"] = _(
-                        "Recurring must be yes or no."
-                    )
-                    error_list.append(holiday_dict)
-
                 if save:
                     holiday_list.append(
                         Holidays(
                             name=name,
                             start_date=start_date,
                             end_date=end_date,
-                            recurring=recurring.lower() == "yes",
                             company_id=company,
                         )
                     )
@@ -8286,7 +8281,6 @@ def excel_holiday_import(file, selected_company=None):
     - "Holiday Name": Name of the holiday (string)
     - "Start Date": Start date of the holiday (date string in a recognized format)
     - "End Date": End date of the holiday (date string in a recognized format)
-    - "Recurring": Indicates whether the holiday recurs ("yes" or "no")
     - "Company": Optional company name; blank applies the holiday to all companies
 
     """
@@ -8323,21 +8317,11 @@ def excel_holiday_import(file, selected_company=None):
                     holiday["End Date"]
                 )
 
-            recurring_str = holiday.get("Recurring", "").lower()
-            if recurring_str in ["yes", "no"]:
-                recurring = recurring_str == "yes"
-            else:
-                save = False
-                holiday["Recurring Field Error"] = _(
-                    "Recurring must be {} or {}"
-                ).format("yes", "no")
-
             if save:
                 holiday_instance = Holidays(
                     name=name,
                     start_date=start_date,
                     end_date=end_date,
-                    recurring=recurring,
                     company_id=company,
                 )
                 valid_holidays.append(holiday_instance)
@@ -8364,12 +8348,10 @@ def holidays_info_import(request):
         "Holiday Name": [],
         "Start Date": [],
         "End Date": [],
-        "Recurring": [],
         "Company": [],
         "Company Error": [],
         "Start Date Error": [],
         "End Date Error": [],
-        "Recurring Field Error": [],
         "Duplicate Error": [],
         "Other Errors": [],
     }

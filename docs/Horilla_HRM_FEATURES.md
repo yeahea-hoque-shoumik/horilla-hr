@@ -116,7 +116,7 @@ Most apps register their own URL prefix in `AppConfig.ready()`, not in `horilla/
 
 ### 3.3 Holidays, weekly offs and announcements (`base`)
 
-- **Public holidays**, with a recurring flag (rolled forward yearly by the scheduler) and CSV/Excel import and export.
+- **Public holidays**, entered separately for each year by an admin, with CSV/Excel import and export.
 - **Company leaves / weekly off days**: e.g. "2nd Saturday", "every Sunday".
 - **Announcements**: target employees, departments or job positions. They support attachments, comments and a "viewed by" list, and expire per company (`AnnouncementExpire`). Optionally they are also sent on WhatsApp.
 - **Multi-level approval rules** (`MultipleApprovalCondition` / `MultipleApprovalManagers`): a condition on a request field (e.g. leave days > 3) routes the request through an ordered chain of approving managers. Used by leave requests.
@@ -569,7 +569,6 @@ Domain models extend `HorillaModel`, which provides:
 | `rotate_work_from` (job2) | base | every 4 h | Applies rotating work from options |
 | `switch_shift` / `undo_shift` (job4/job3) | base | every 4 h | Applies approved shift requests on the start date and reverts them after the end date |
 | `switch_work_from` / `undo_work_from` (job5/job6) | base | every 4 h | Same for work-from requests |
-| `recurring_holiday` | base | every 4 h | Rolls recurring holidays forward to the next year |
 | `sync_roster_shifts` | base | every 4 h | Applies published roster entries |
 | `update_experience` | employee | every 4 h | Recalculates employee experience |
 | `block_unblock_disciplinary` | employee | every 60 s | Suspends, reactivates or dismisses user logins per disciplinary action |

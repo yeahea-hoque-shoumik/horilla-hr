@@ -1,6 +1,6 @@
 {% load i18n %}
 <div onclick="event.stopPropagation()" class="flex items-center justify-center gap-1">
-    {% if perms.base.change_holidays %}
+    {% if perms.base.add_holidays %}
         <button
             class="oh-btn oh-btn--light-bkg oh-btn--sq-sm"
             title="{% trans 'Duplicate' %}"
@@ -11,6 +11,8 @@
         >
             <ion-icon name="copy-outline"></ion-icon>
         </button>
+    {% endif %}
+    {% if perms.base.change_holidays %}
         <button
             class="oh-btn oh-btn--light-bkg oh-btn--sq-sm"
             title="{% trans 'Edit' %}"

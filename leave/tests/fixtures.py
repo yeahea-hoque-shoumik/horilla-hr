@@ -49,7 +49,6 @@ class LeaveHolidayFixtureMixin:
             start_date=cls.past_specific,
             end_date=cls.past_specific,
             is_specific=True,
-            assigning_type="employee",
             company_id=cls.company,
         )
         cls.specific_holiday.employees.add(cls.emp_a)

@@ -1647,7 +1647,6 @@ class ExtrasMixin:
                 name=name,
                 start_date=start,
                 end_date=datetime.date(today.year, *end) if end else start,
-                recurring=True,
                 company_id=company,
             )
         # A few company-level days off in the coming weeks, so the Upcoming
@@ -1658,7 +1657,6 @@ class ExtrasMixin:
                 name=name,
                 start_date=day,
                 end_date=day,
-                recurring=False,
                 company_id=company,
             )
         self.stdout.write(f"  Holidays: {len(HOLIDAYS[company.company])}")

@@ -44,7 +44,6 @@
                         hx-get="{% url 'holiday-filter' %}?{{pd}}&sortby=end_date" hx-target="#holidays">
                         {% trans "End Date" %}
                     </div>
-                    <div class="oh-sticky-table__th">{% trans "Recurring" %}</div>
                     {% if perms.base.add_holidays or perms.base.change_holidays or perms.base.delete_holidays %}
                         <div class="oh-sticky-table__th">{% trans "Actions" %}</div>
                     {% endif %}
@@ -65,9 +64,6 @@
                         </div>
                         <div class="oh-sticky-table__td dateformat_changer">
                             {{holiday.end_date}}
-                        </div>
-                        <div class="oh-sticky-table__td">
-                            {{holiday.recurring|yes_no}}
                         </div>
                         {% if perms.base.add_holidays or perms.base.change_holidays or perms.base.delete_holidays %}
                         <div class="oh-sticky-table__td">

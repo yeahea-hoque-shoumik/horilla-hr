@@ -11,6 +11,8 @@
         >
             <ion-icon name="create-outline"></ion-icon>
         </button>
+    {% endif %}
+    {% if perms.base.add_holidays %}
         <button
             class="oh-btn oh-btn--light-bkg oh-btn--sq-sm"
             title="{% trans 'Duplicate' %}"

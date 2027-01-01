@@ -1,15 +1,11 @@
 import calendar
-import logging
 from datetime import date, datetime, timedelta
 
-from django.db import IntegrityError
 from django.urls import reverse
 from django.utils.translation import gettext_noop
 
 from horilla.scheduling import register_job
 from notifications.signals import notify
-
-logger = logging.getLogger(__name__)
 
 
 def update_rotating_work_from_assign(rotating_work_from, new_date):
@@ -392,36 +388,6 @@ def undo_work_from():
     return
 
 
-def recurring_holiday():
-    from .models import Holidays
-
-    recurring_holidays = Holidays.objects.filter(recurring=True)
-    today = datetime.now()
-    # Looping through all recurring holiday
-    for recurring_holiday in recurring_holidays:
-        start_date = recurring_holiday.start_date
-        end_date = recurring_holiday.end_date
-        new_start_date = date(start_date.year + 1, start_date.month, start_date.day)
-        new_end_date = date(end_date.year + 1, end_date.month, end_date.day)
-        # Checking that end date is not none
-        if end_date is None:
-            # checking if that start date is day before today
-            if start_date == (today - timedelta(days=1)).date():
-                recurring_holiday.start_date = new_start_date
-        elif end_date == (today - timedelta(days=1)).date():
-            recurring_holiday.start_date = new_start_date
-            recurring_holiday.end_date = new_end_date
-        try:
-            recurring_holiday.save()
-        except IntegrityError:
-            # Another holiday already occupies the rolled-over date range
-            # for this company; keep this one unchanged.
-            logger.warning(
-                "Recurring holiday %s not rolled over: duplicate date range",
-                recurring_holiday.pk,
-            )
-
-
 def sync_roster_shifts():
     """
     Daily at 00:05 — sync published roster entries to employee work info.
@@ -460,5 +426,4 @@ register_job(undo_shift, "interval", job_id="job3", hours=4)
 register_job(switch_shift, "interval", job_id="job4", hours=4)
 register_job(undo_work_from, "interval", job_id="job6", hours=4)
 register_job(switch_work_from, "interval", job_id="job5", hours=4)
-register_job(recurring_holiday, "interval", hours=4)
 register_job(sync_roster_shifts, "interval", hours=4)

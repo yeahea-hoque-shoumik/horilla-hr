@@ -170,7 +170,6 @@ class TestTodayHolidaysMethod(LeaveHolidayFixtureMixin, TestCase):
             # differs from the global holiday's range (unique per company)
             end_date=cls.today + timedelta(days=1),
             is_specific=True,
-            assigning_type="employee",
             company_id=cls.company,
         )
         cls.today_specific.employees.add(cls.emp_a)
